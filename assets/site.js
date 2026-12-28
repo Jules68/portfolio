@@ -1,7 +1,6 @@
 /* Portfolio Jules Brice : navigation, onglets, réglet, essais interactifs et langue */
 {
 const racine = document.documentElement;
-const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const typo = t => (LANGUE === 'en' ? t : t.replace(/ ([:;?!%])/g, '\u00a0$1')).replaceAll("'", '’').replace(/(\d) (?=°C|MPa|V\b|kΩ|N\b|points)/g, '$1\u00a0');
 
 /* ---------- Onglets : années, compétences, expériences, essais ---------- */
@@ -37,24 +36,28 @@ const memoire = {};              // position de lecture de chaque adresse, pour 
 let ancre = location.hash, parClic = false, vue = null, sections = [];
 history.scrollRestoration = 'manual';
 
+let passage = 0, geste = false;
+for (const e of ['touchstart', 'wheel', 'keydown', 'mousedown', 'click']) addEventListener(e, () => { geste = true; }, {passive: true, capture: true});
 const titrer = () => { document.title = (vue === accueil ? '' : $('h1', vue).textContent + ', ') + 'Portfolio Jules Brice'; };
 function aller(hash, position, lien) {
   const cible = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
   const suivante = cible ? cible.closest('.vue') ?? vue ?? accueil : accueil, change = suivante !== vue;
-  const poser = () => {
-    if (change) {
-      vue?.classList.remove('active'); vue = suivante; vue.classList.add('active'); racine.dataset.vue = vue.id;
-      titrer(); preparer();
-    }
-    const ici = cible && cible !== vue ? devoiler(cible) : null;
+  const placer = () => {
     if (position !== undefined) scrollTo(0, position);
     else if (lien) lien.scrollIntoView({block: 'center'});      // la langue a changé entre-temps : la position notée ne vaut plus rien, on retrouve le lien
-    else if (!ici) scrollTo(0, 0);
-    else ici.scrollIntoView({block: 'start'});
-    lien?.focus({preventScroll: true});
-    marquer();
+    else if (!cible || cible === vue) scrollTo(0, 0);
+    else devoiler(cible).scrollIntoView({block: 'start'});
   };
-  if (change && vue && document.startViewTransition && !calme) document.startViewTransition(poser).ready.catch(() => {}); else poser();
+  if (change) {
+    if (vue && position === undefined) scrollTo(0, 0);        // remonter avant de changer de page : la nouvelle, plus courte, ne s'ouvre pas en bas
+    vue?.classList.remove('active'); vue = suivante; vue.classList.add('active'); racine.dataset.vue = vue.id;
+    titrer(); preparer();
+  }
+  placer();
+  lien?.focus({preventScroll: true});
+  marquer();
+  /* sur téléphone, un défilement encore en cours peut déplacer la nouvelle page : on la replace, sauf si le lecteur a repris la main */
+  if (change) { const n = ++passage; geste = false; for (const t of [50, 150, 300, 500]) setTimeout(() => { if (n === passage && !geste) placer(); }, t); }
   return suivante;
 }
 
