@@ -575,6 +575,17 @@ html:not(.js) .dessin::after{content:attr(aria-label)}
 .ac li b,.mobilise li b{display:grid;place-items:center;width:30px;height:30px;border-radius:4px;background:var(--cv);color:var(--encre);font-weight:700;line-height:1}
 .ac li{font-size:16px}
 .tp-fin{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch;padding:clamp(28px,3.6vw,46px) var(--bord);background:var(--cp)}
+/* document à ouvrir : première page à gauche, contenu et bouton à droite */
+.document{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:clamp(22px,3vw,40px);align-items:center}
+.document.paysage{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.document .actions{margin-top:22px;text-align:left}
+.document .photo img{border:1px solid rgba(15,30,53,.16)}
+.document .bouton.plein{border-color:var(--c);background:var(--c)}
+.document .bouton.plein:hover{border-color:var(--encre);background:var(--encre)}
+@media (max-width:700px){
+  .document,.document.paysage{grid-template-columns:minmax(0,1fr);gap:18px}
+  .document:not(.paysage) .photo{max-width:260px}
+}
 .tp-fin .bouton{border-color:var(--c);color:var(--c)}
 .tp-fin .bouton.plein{background:var(--c);color:#fff}
 .tp-fin .bouton:hover{background:var(--encre);border-color:var(--encre);color:#fff}
